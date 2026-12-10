@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>설명회 실시간 중계</title>
+<meta name="robots" content="noindex">
+<script src="peerjs.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0b0d12;color:#eef1f6;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  .home{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px}
+  h1{font-size:28px;font-weight:800;letter-spacing:-.5px}
+  .sub{color:#9aa3b2;font-size:15px;text-align:center;line-height:1.6}
+  .room{display:flex;align-items:center;gap:10px;font-size:15px;color:#9aa3b2}
+  .room input{width:110px;font-size:20px;font-weight:700;text-align:center;padding:8px;border-radius:10px;border:1px solid #2b3240;background:#151922;color:#fff}
+  .choices{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+  .choice{width:300px;padding:28px 24px;border-radius:18px;border:1px solid #2b3240;background:#151922;color:#fff;cursor:pointer;text-align:left;transition:transform .12s,border-color .12s}
+  .choice:hover{border-color:#4f8cff;transform:translateY(-2px)}
+  .choice .ic{font-size:38px}
+  .choice b{display:block;font-size:22px;margin:12px 0 6px}
+  .choice span{color:#9aa3b2;font-size:14px;line-height:1.5}
+  .hide{display:none!important}
+
+  /* 송출 */
+  .send{min-height:100%;display:grid;grid-template-columns:1fr 340px;gap:0}
+  .send video{width:100%;height:100vh;object-fit:contain;background:#000}
+  .panel{padding:22px;border-left:1px solid #222836;display:flex;flex-direction:column;gap:16px;overflow:auto;max-height:100vh}
+  .panel h2{font-size:18px}
+  .big{font-size:15px;padding:14px;border-radius:12px;text-align:center;font-weight:700}
+  .ok{background:#123b26;color:#7ff0ae}
+  .wait{background:#3b3212;color:#ffd96b}
+  .bad{background:#401818;color:#ff9a9a}
+  label{font-size:13px;color:#9aa3b2;display:block;margin-bottom:6px}
+  select,button.btn{width:100%;font-size:15px;padding:11px;border-radius:10px;border:1px solid #2b3240;background:#151922;color:#fff}
+  button.btn{cursor:pointer;font-weight:700}
+  button.btn.primary{background:#2f6bff;border-color:#2f6bff}
+  button.btn.on{background:#7a2bd6;border-color:#7a2bd6}
+  .meter{height:10px;border-radius:5px;background:#222836;overflow:hidden}
+  .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#33d17a,#f6d32d,#e01b24);transition:width .08s}
+  .note{font-size:13px;color:#9aa3b2;line-height:1.6}
+  .viewers{font-size:34px;font-weight:800}
+
+  /* 시청 */
+  .watch{position:fixed;inset:0;background:#000}
+  .watch video{width:100%;height:100%;object-fit:contain;background:#000}
+  .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0d12;text-align:center;padding:30px}
+  .overlay .t{font-size:34px;font-weight:800}
+  .overlay .s{font-size:18px;color:#9aa3b2}
+  .spin{width:46px;height:46px;border:5px solid #2b3240;border-top-color:#4f8cff;border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .tap{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);padding:16px 26px;border-radius:14px;background:#2f6bff;color:#fff;font-size:20px;font-weight:800;border:0;cursor:pointer}
+  .badge{position:fixed;top:16px;left:16px;padding:6px 12px;border-radius:8px;background:rgba(224,27,36,.9);font-weight:800;font-size:14px;opacity:.85}
+  @media (max-width:800px){.send{grid-template-columns:1fr}.send video{height:50vh}.panel{max-height:none;border-left:0}}
+</style>
+</head>
+<body>
+
+<!-- 처음 화면 -->
+<section class="home" id="home">
+  <h1>설명회 실시간 중계</h1>
+  <p class="sub">설명회장 컴퓨터는 <b>송출</b>, 다른 강의실 TV에 연결된 컴퓨터는 <b>시청</b>을 누르세요.<br>두 컴퓨터의 <b>방 번호</b>가 같아야 연결됩니다.</p>
+  <div class="room">방 번호 <input id="room" maxlength="12"></div>
+  <div class="choices">
+    <button class="choice" id="goSend"><div class="ic">📹</div><b>송출</b><span>설명회장 컴퓨터 — 카메라·마이크(또는 PPT 화면)를 보냅니다</span></button>
+    <button class="choice" id="goWatch"><div class="ic">📺</div><b>시청</b><span>보조 강의실 TV 컴퓨터 — 화면을 크게 띄웁니다 (여러 대 가능)</span></button>
+  </div>
+</section>
+
+<!-- 송출 화면 -->
+<section class="send hide" id="send">
+  <video id="preview" autoplay playsinline muted></video>
+  <div class="panel">
+    <h2>📹 송출 중 — 방 <span id="roomLbl"></span></h2>
+    <div class="big wait" id="sendState">연결 준비 중…</div>
+    <div>
+      <label>지금 보고 있는 시청 화면</label>
+      <div class="viewers"><span id="vCount">0</span>대</div>
+    </div>
+    <div>
+      <label>카메라</label>
+      <select id="camSel"></select>
+    </div>
+    <div>
+      <label>마이크 <span id="micWarn" style="color:#ff9a9a"></span></label>
+      <select id="micSel"></select>
+      <div class="meter" style="margin-top:8px"><i id="lvl"></i></div>
+    </div>
+    <button class="btn" id="screenBtn">🖥 PPT 화면 보내기 (화면 공유)</button>
+    <button class="btn" id="muteBtn">🔇 소리 잠깐 끄기</button>
+    <p class="note">
+      • 말할 때 초록 막대가 움직이면 소리가 나가는 중입니다.<br>
+      • 이 창을 닫거나 노트북을 덮으면 중계가 끊깁니다. 전원 연결해 두세요.<br>
+      • 끊겨도 시청 화면이 자동으로 다시 붙습니다.
+    </p>
+  </div>
+</section>
+
+<!-- 시청 화면 -->
+<section class="watch hide" id="watch">
+  <video id="remote" autoplay playsinline></video>
+  <div class="badge hide" id="liveBadge">● LIVE</div>
+  <div class="overlay" id="wOverlay">
+    <div class="spin"></div>
+    <div class="t">설명회 화면을 기다리는 중…</div>
+    <div class="s" id="wState">설명회장 컴퓨터에서 ‘송출’을 눌러 주세요 (방 <span id="roomLbl2"></span>)</div>
+  </div>
+  <button class="tap hide" id="tapSound">🔊 눌러서 소리 켜기</button>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+$('room').value = params.get('room') || localStorage.getItem('liveRoom') || '1213';
+const PREFIX = 'dokhan-songdo-live-';
+const peerOpts = {
+  debug: 1,
+  config: { iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ]}
+};
+let wakeLock = null;
+async function keepAwake(){
+  try{ if('wakeLock' in navigator){ wakeLock = await navigator.wakeLock.request('screen'); } }catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && wakeLock !== null) keepAwake(); });
+
+function roomCode(){
+  const r = $('room').value.trim().replace(/[^0-9a-zA-Z]/g,'') || '1213';
+  localStorage.setItem('liveRoom', r);
+  history.replaceState(null, '', '?room=' + r);
+  return r;
+}
+function goFull(){ const el = document.documentElement; if(el.requestFullscreen) el.requestFullscreen().catch(()=>{}); }
+
+/* ================= 송출 ================= */
+let stream = null, camTrack = null, micTrack = null, screenTrack = null, muted = false;
+const calls = new Map();   // viewerId -> MediaConnection
+let sendPeer = null;
+
+$('goSend').onclick = async () => {
+  const room = roomCode();
+  $('home').classList.add('hide'); $('send').classList.remove('hide');
+  $('roomLbl').textContent = room;
+  keepAwake();
+  try{
+    await openMedia();
+  }catch(e){
+    setSend('bad', '카메라·마이크를 켤 수 없습니다. 주소창 왼쪽 자물쇠에서 카메라·마이크 “허용” 후 새로고침하세요.');
+    return;
+  }
+  await fillDevices();
+  startSendPeer(room);
+};
+
+async function openMedia(camId, micId){
+  const s = await navigator.mediaDevices.getUserMedia({
+    video: camId ? { deviceId:{exact:camId}, width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30} }
+                 : { width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30} },
+    audio: { deviceId: micId ? {exact:micId} : undefined, echoCancellation:true, noiseSuppression:true, autoGainControl:true }
+  });
+  const newCam = s.getVideoTracks()[0], newMic = s.getAudioTracks()[0];
+  if(camTrack) camTrack.stop();
+  if(micTrack) micTrack.stop();
+  camTrack = newCam; micTrack = newMic;
+  micTrack.enabled = !muted;
+  rebuildStream();
+  startMeter();
+}
+
+function rebuildStream(){
+  const v = screenTrack || camTrack;
+  stream = new MediaStream([v, micTrack].filter(Boolean));
+  $('preview').srcObject = stream;
+  // 이미 연결된 시청 화면들에 트랙 교체
+  calls.forEach(c => {
+    const pc = c.peerConnection; if(!pc) return;
+    pc.getSenders().forEach(snd => {
+      if(snd.track && snd.track.kind === 'video' && v) snd.replaceTrack(v);
+      if(snd.track && snd.track.kind === 'audio' && micTrack) snd.replaceTrack(micTrack);
+    });
+  });
+}
+
+async function fillDevices(){
+  const ds = await navigator.mediaDevices.enumerateDevices();
+  const cams = ds.filter(d => d.kind === 'videoinput'), mics = ds.filter(d => d.kind === 'audioinput');
+  const curCam = camTrack && camTrack.getSettings().deviceId, curMic = micTrack && micTrack.getSettings().deviceId;
+  $('camSel').innerHTML = cams.map((d,i) => `<option value="${d.deviceId}" ${d.deviceId===curCam?'selected':''}>${d.label || '카메라 '+(i+1)}</option>`).join('');
+  $('micSel').innerHTML = mics.map((d,i) => `<option value="${d.deviceId}" ${d.deviceId===curMic?'selected':''}>${d.label || '마이크 '+(i+1)}</option>`).join('');
+}
+$('camSel').onchange = () => openMedia($('camSel').value, $('micSel').value).catch(()=>alert('이 카메라를 켤 수 없습니다.'));
+$('micSel').onchange = () => openMedia($('camSel').value, $('micSel').value).catch(()=>alert('이 마이크를 켤 수 없습니다.'));
+navigator.mediaDevices && navigator.mediaDevices.addEventListener && navigator.mediaDevices.addEventListener('devicechange', () => { if(stream) fillDevices(); });
+
+$('screenBtn').onclick = async () => {
+  if(screenTrack){ stopScreen(); return; }
+  try{
+    const s = await navigator.mediaDevices.getDisplayMedia({ video:{ frameRate:{ideal:15} }, audio:false });
+    screenTrack = s.getVideoTracks()[0];
+    screenTrack.onended = stopScreen;
+    $('screenBtn').classList.add('on'); $('screenBtn').textContent = '📹 다시 카메라로 바꾸기';
+    rebuildStream();
+  }catch(e){}
+};
+function stopScreen(){
+  if(screenTrack){ screenTrack.onended = null; screenTrack.stop(); }
+  screenTrack = null;
+  $('screenBtn').classList.remove('on'); $('screenBtn').textContent = '🖥 PPT 화면 보내기 (화면 공유)';
+  rebuildStream();
+}
+$('muteBtn').onclick = () => {
+  muted = !muted; if(micTrack) micTrack.enabled = !muted;
+  $('muteBtn').classList.toggle('on', muted);
+  $('muteBtn').textContent = muted ? '🔊 소리 다시 켜기 (지금 꺼짐)' : '🔇 소리 잠깐 끄기';
+};
+
+let meterCtx = null, meterSrc = null, analyser = null;
+function startMeter(){
+  try{
+    meterCtx = meterCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(meterSrc) meterSrc.disconnect();
+    analyser = analyser || meterCtx.createAnalyser();
+    analyser.fftSize = 512;
+    meterSrc = meterCtx.createMediaStreamSource(new MediaStream([micTrack]));
+    meterSrc.connect(analyser);
+    const buf = new Uint8Array(analyser.fftSize);
+    if(startMeter.loop) return;
+    startMeter.loop = true;
+    (function tick(){
+      analyser.getByteTimeDomainData(buf);
+      let peak = 0; for(const b of buf){ peak = Math.max(peak, Math.abs(b-128)); }
+      $('lvl').style.width = Math.min(100, peak/128*220) + '%';
+      requestAnimationFrame(tick);
+    })();
+  }catch(e){}
+}
+
+function setSend(cls, txt){ const el = $('sendState'); el.className = 'big ' + cls; el.textContent = txt; }
+function updCount(){ $('vCount').textContent = calls.size; if(sendPeer && sendPeer.open) setSend('ok', calls.size ? '✅ 중계 중 — 시청 화면 '+calls.size+'대 연결됨' : '✅ 준비 완료 — 시청 화면 기다리는 중'); }
+
+function startSendPeer(room){
+  const old = sendPeer; sendPeer = null;
+  if(old){ try{ old.destroy(); }catch(e){} }
+  const p = new Peer(PREFIX + room, peerOpts);
+  sendPeer = p;
+  const mine = () => p === sendPeer;
+  p.on('open', () => { if(mine()) updCount(); });
+  p.on('connection', conn => {
+    // 시청 화면이 "보여줘" 요청 → 이쪽에서 영상 전화를 겁니다
+    conn.on('open', () => {
+      if(!mine()) return;
+      const vid = conn.peer;
+      const prev = calls.get(vid); if(prev) try{ prev.close(); }catch(e){}
+      const call = p.call(vid, stream);
+      calls.set(vid, call);
+      updCount();
+      const drop = () => { if(calls.get(vid) === call){ calls.delete(vid); updCount(); } };
+      call.on('close', drop); call.on('error', drop);
+      conn.on('close', drop);
+      const t = setInterval(() => {
+        const st = call.peerConnection && call.peerConnection.connectionState;
+        if(st === 'failed' || st === 'closed'){ clearInterval(t); drop(); try{ call.close(); }catch(e){} }
+        if(!calls.has(vid) || calls.get(vid) !== call) clearInterval(t);
+      }, 3000);
+    });
+  });
+  // 신호 서버만 잠깐 끊긴 경우: 이미 연결된 영상은 그대로 두고 신호만 다시 붙임
+  p.on('disconnected', () => {
+    if(!mine()) return;
+    setSend('wait', '인터넷 끊김 — 다시 연결하는 중… (이미 보고 있는 화면은 계속 나옵니다)');
+    setTimeout(() => { if(mine() && p.disconnected && !p.destroyed){ try{ p.reconnect(); }catch(e){} } }, 2000);
+  });
+  p.on('error', err => {
+    if(!mine()) return;
+    if(err.type === 'unavailable-id'){
+      setSend('bad', '같은 방 번호로 이미 송출 중인 컴퓨터가 있습니다. 그 창을 닫거나 방 번호를 바꾸세요. (5초 뒤 다시 시도)');
+      setTimeout(() => { if(mine()) startSendPeer(room); }, 5000);
+    }else if(['network','server-error','socket-error','socket-closed'].includes(err.type)){
+      setSend('wait', '인터넷 연결 확인 중… 다시 시도합니다');
+      // 완전히 망가졌을 때만 새로 만듦 (그 외엔 disconnected→reconnect가 처리)
+      setTimeout(() => { if(mine() && p.destroyed) startSendPeer(room); }, 4000);
+    }
+  });
+  p.on('close', () => { if(mine()) setTimeout(() => { if(mine()) startSendPeer(room); }, 3000); });
+}
+window.addEventListener('beforeunload', e => { if(stream){ e.preventDefault(); e.returnValue = ''; } });
+
+/* ================= 시청 ================= */
+let watchPeer = null, gotStream = false, retryTimer = null, curCall = null;
+
+$('goWatch').onclick = () => {
+  const room = roomCode();
+  $('home').classList.add('hide'); $('watch').classList.remove('hide');
+  $('roomLbl2').textContent = room;
+  goFull(); keepAwake();
+  startWatch(room);
+};
+
+function showWaiting(msg){
+  gotStream = false;
+  $('wOverlay').classList.remove('hide'); $('liveBadge').classList.add('hide');
+  if(msg) $('wState').textContent = msg;
+}
+
+function startWatch(room){
+  clearTimeout(retryTimer);
+  const old = watchPeer; watchPeer = null; curCall = null;
+  if(old){ try{ old.destroy(); }catch(e){} }
+  const p = new Peer(peerOpts);
+  watchPeer = p;
+  const mine = () => p === watchPeer;
+  p.on('open', () => { if(mine()) askForVideo(room, p); });
+  p.on('call', call => {
+    if(!mine()) return;
+    if(curCall && curCall !== call){ try{ curCall.close(); }catch(e){} }
+    curCall = call;
+    call.answer();
+    call.on('stream', s => {
+      if(curCall !== call) return;
+      const v = $('remote');
+      if(v.srcObject === s) return;          // 소리·영상 트랙마다 한 번씩 오므로 두 번째는 무시
+      v.srcObject = s; v.muted = false;
+      gotStream = true;
+      $('wOverlay').classList.add('hide'); $('liveBadge').classList.remove('hide');
+      v.play().then(() => { if(!v.muted) $('tapSound').classList.add('hide'); })
+       .catch(() => { v.muted = true; v.play().catch(()=>{}); $('tapSound').classList.remove('hide'); });
+    });
+    const lost = () => { if(curCall !== call || !mine()) return; curCall = null; showWaiting('연결이 끊겼습니다 — 자동으로 다시 붙는 중…'); scheduleRetry(room, 2000); };
+    call.on('close', lost); call.on('error', lost);
+    let checking = false;
+    const t = setInterval(() => {
+      if(curCall !== call){ clearInterval(t); return; }
+      const st = call.peerConnection && call.peerConnection.connectionState;
+      if(!checking && (st === 'failed' || st === 'closed' || st === 'disconnected')){
+        checking = true;
+        // disconnected는 잠깐 끊김일 수 있어 5초 더 기다림
+        setTimeout(() => {
+          checking = false;
+          const st2 = call.peerConnection && call.peerConnection.connectionState;
+          if(curCall === call && st2 !== 'connected'){ clearInterval(t); try{ call.close(); }catch(e){} lost(); }
+        }, st === 'disconnected' ? 5000 : 0);
+      }
+    }, 2000);
+  });
+  p.on('error', err => {
+    if(!mine()) return;
+    if(gotStream && !p.destroyed) return;     // 영상이 잘 나오는 중이면 신호 오류는 무시
+    if(err.type === 'peer-unavailable') showWaiting('설명회장 컴퓨터에서 ‘송출’을 눌러 주세요 (방 ' + room + ') — 자동으로 계속 찾는 중');
+    else showWaiting('인터넷 연결 확인 중… 자동으로 다시 시도합니다');
+    scheduleRetry(room, 4000);
+  });
+  p.on('disconnected', () => {
+    if(!mine()) return;
+    if(gotStream){ setTimeout(() => { if(mine() && p.disconnected && !p.destroyed){ try{ p.reconnect(); }catch(e){} } }, 2000); }
+    else scheduleRetry(room, 4000);
+  });
+}
+function askForVideo(room, p){
+  const conn = p.connect(PREFIX + room, { reliable:true });
+  conn.on('close', () => {
+    if(p !== watchPeer) return;
+    if(gotStream){ showWaiting('송출이 멈췄습니다 — 다시 켜지면 자동으로 나옵니다'); }
+    scheduleRetry(room, 3000);
+  });
+  // 15초 안에 영상이 안 오면 처음부터 다시 요청
+  setTimeout(() => { if(p === watchPeer && !gotStream) scheduleRetry(room, 0); }, 15000);
+}
+function scheduleRetry(room, ms){
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => { if(!gotStream) startWatch(room); }, ms);
+}
+$('tapSound').onclick = () => { const v = $('remote'); v.muted = false; v.play(); $('tapSound').classList.add('hide'); };
+$('remote').ondblclick = goFull;
+</script>
+</body>
+</html>
