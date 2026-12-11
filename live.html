@@ -386,7 +386,11 @@ function scheduleRetry(room, ms){
 }
 function playWithSound(){ const v = $('remote'); if(!v.srcObject) return; v.muted = false; v.play().then(() => $('tapSound').classList.add('hide')).catch(() => { v.muted = true; v.play().catch(()=>{}); }); }
 $('tapSound').onclick = e => { e.stopPropagation(); playWithSound(); };
-$('watch').addEventListener('click', () => { const v = $('remote'); if(v.paused || v.muted) playWithSound(); });
+$('watch').addEventListener('click', () => { const v = $('remote'); if(!document.fullscreenElement) goFull(); if(v.paused || v.muted) playWithSound(); });
+// 영상 비율이 화면과 비슷하면(가로 영상 ↔ 가로 TV) 빈틈 없이 꽉 채우고, 많이 다르면(세로 영상) 잘리지 않게 전체를 보여줌
+function fitVideo(){ const v = $('remote'); if(!v.videoWidth) return; const r = (v.videoWidth/v.videoHeight) / (innerWidth/innerHeight); v.style.objectFit = (r > 0.8 && r < 1.25) ? 'cover' : 'contain'; }
+$('remote').addEventListener('resize', fitVideo); $('remote').addEventListener('loadedmetadata', fitVideo);
+window.addEventListener('resize', fitVideo); setInterval(fitVideo, 2000);
 $('remote').ondblclick = goFull;
 // 짧은 주소(…/s, …/tv)로 들어오면 버튼 안 눌러도 바로 시작
 (function(){ const go = params.get('go'); if(go === 'send') $('goSend').click(); else if(go === 'watch') $('goWatch').click(); })();
