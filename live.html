@@ -190,6 +190,19 @@ async function fillDevices(){
   $('camSel').innerHTML = cams.map((d,i) => `<option value="${d.deviceId}" ${d.deviceId===curCam?'selected':''}>${d.label || '카메라 '+(i+1)}</option>`).join('');
   $('micSel').innerHTML = mics.map((d,i) => `<option value="${d.deviceId}" ${d.deviceId===curMic?'selected':''}>${d.label || '마이크 '+(i+1)}</option>`).join('');
 }
+// 아이폰은 화면이 꺼지거나 사파리가 뒤로 가면 카메라를 끊음 → 다시 보이면 자동으로 카메라를 다시 켜서 시청 화면에 이어 붙임
+let reviving = false;
+async function reviveCamera(){
+  if(reviving || !stream || document.visibilityState !== 'visible') return;
+  const dead = t => !t || t.readyState === 'ended' || t.muted;
+  if(!dead(camTrack) && !dead(micTrack)) return;
+  reviving = true;
+  try{ await openMedia($('camSel').value || undefined, $('micSel').value || undefined); }
+  catch(e){ try{ await openMedia(); }catch(e2){} }
+  reviving = false;
+}
+document.addEventListener('visibilitychange', () => setTimeout(reviveCamera, 500));
+setInterval(reviveCamera, 3000);
 $('camSel').onchange = () => openMedia($('camSel').value, $('micSel').value).catch(()=>alert('이 카메라를 켤 수 없습니다.'));
 $('micSel').onchange = () => openMedia($('camSel').value, $('micSel').value).catch(()=>alert('이 마이크를 켤 수 없습니다.'));
 navigator.mediaDevices && navigator.mediaDevices.addEventListener && navigator.mediaDevices.addEventListener('devicechange', () => { if(stream) fillDevices(); });
