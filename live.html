@@ -371,7 +371,9 @@ function scheduleRetry(room, ms){
   clearTimeout(retryTimer);
   retryTimer = setTimeout(() => { if(!gotStream) startWatch(room); }, ms);
 }
-$('tapSound').onclick = () => { const v = $('remote'); v.muted = false; v.play(); $('tapSound').classList.add('hide'); };
+function playWithSound(){ const v = $('remote'); if(!v.srcObject) return; v.muted = false; v.play().then(() => $('tapSound').classList.add('hide')).catch(() => { v.muted = true; v.play().catch(()=>{}); }); }
+$('tapSound').onclick = e => { e.stopPropagation(); playWithSound(); };
+$('watch').addEventListener('click', () => { const v = $('remote'); if(v.paused || v.muted) playWithSound(); });
 $('remote').ondblclick = goFull;
 </script>
 </body>
