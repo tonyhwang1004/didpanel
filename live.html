@@ -388,6 +388,8 @@ function playWithSound(){ const v = $('remote'); if(!v.srcObject) return; v.mute
 $('tapSound').onclick = e => { e.stopPropagation(); playWithSound(); };
 $('watch').addEventListener('click', () => { const v = $('remote'); if(v.paused || v.muted) playWithSound(); });
 $('remote').ondblclick = goFull;
+// 짧은 주소(…/s, …/tv)로 들어오면 버튼 안 눌러도 바로 시작
+(function(){ const go = params.get('go'); if(go === 'send') $('goSend').click(); else if(go === 'watch') $('goWatch').click(); })();
 </script>
 </body>
 </html>
