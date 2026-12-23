@@ -7,8 +7,9 @@
 <style>
   /* =====================================================================
      8층 입구 세로 패널 (1080 x 1920)
-     2026-12-13 교체 : 설명회 종료 → 김엄마 홈페이지 새 팝업과 같은 내용
-       · 무료 공개강의 2장 (수업이 끝난 선생님은 자동으로 빠짐, 12/26 17시에 모두 빠짐)
+     2026-12-23 교체 : 김엄마 홈페이지 팝업(12/22 판)과 같은 내용 + 김엄마 홍보 영상
+       · 김엄마 홍보 영상 1장 (16초, 소리 없이 바로 재생)
+       · 무료 공개강의·설명회 2장 (끝난 선생님은 자동으로 빠짐, 12/27 21:30에 모두 빠짐)
        · 수강 신청 2장 · 김엄마 안내 1장은 항상 나옴
      화면 높이(vh) 기준으로만 계산합니다. 구형 브라우저에서도 동작합니다.
      ===================================================================== */
@@ -106,43 +107,58 @@
   .dcard .tl2 .ts{color:#B7C4D6;line-height:1.4;}
   .dcard .tl2 .f1{display:inline-block;font-size:1.5vh;font-weight:800;color:#4FD6B8;border:0.2vh solid #2FB39A;border-radius:0.6vh;
                   padding:0.1vh 0.8vh;margin-left:1.2vh;vertical-align:0.5vh;letter-spacing:-0.03vh;}
+  /* ===== 영상 카드 (2026-12-23) : 세로 영상 9:16 이 패널을 꽉 채움 ===== */
+  .vcard{width:56.25vh;height:100vh;background:#000;overflow:hidden;}
+  .vcard video{display:block;width:100%;height:100%;object-fit:cover;background:#000;}
+  /* 수강 신청 7명 : 한 장에 들어가도록 줄 간격을 조금 줄임 */
+  .dcard .tl7 .it{padding:0.8vh 0;}
+  .dcard .tl7 img{width:6.5vh;height:6.5vh;}
+  .dcard .tl7 .tn{font-size:2.8vh;}
+  .dcard .tl7 .ts{font-size:1.75vh;margin-top:0.2vh;}
 </style>
 </head>
 <body>
 <div class="show">
 
   <!-- ================================================================
-       2026-12-13 교체 : 설명회가 끝나 김엄마 홈페이지 새 팝업과 같은 내용으로
-         · 무료 공개강의 2장 → 수업이 끝나면 그 선생님 줄이 빠지고, 12/26 17시에 2장 모두 빠짐
+       2026-12-23 교체 : 김엄마 홈페이지 팝업(12/22 판)과 같은 내용
+         · 김엄마 홍보 영상 (kimmom_promo.mp4, 16초) — 영상이 안 열리면 이 장은 건너뜀
+         · 무료 공개강의·설명회 2장 → 끝나면 그 선생님 줄이 빠지고, 12/27 21:30에 2장 모두 빠짐
          · 수강 신청 2장 · 김엄마 안내 1장은 계속 나옴
        data-end 시각이 지나면 그 카드(또는 그 줄)는 자동으로 빠집니다.
+       data-dur 는 그 장을 보여 주는 시간(밀리초). 없으면 8초.
        ================================================================ -->
 
-  <!-- 1. 무료 공개강의 -->
-  <div class="slide active" data-end="2026-12-26T17:00:00+09:00">
+  <!-- 0. 김엄마 홍보 영상 (소리 없이 자동 재생) -->
+  <div class="slide active" data-dur="16400">
+    <div class="vcard"><video src="kimmom_promo.mp4?v=1223" muted playsinline webkit-playsinline preload="auto"></video></div>
+  </div>
+
+  <!-- 1. 무료 공개강의·설명회 -->
+  <div class="slide" data-end="2026-12-27T21:30:00+09:00">
     <div class="dcard">
       <div class="brand">대치독한수능학원 송도 · 이 건물 6층</div>
       <div class="ttl">무료<br><em>공개강의</em></div>
       <div class="exam">대치 강사진 수업을 송도 강의실에서 먼저 들어 보세요</div>
       <div class="fl">
-        <div class="it" data-end="2026-12-19T16:00:00+09:00"><img src="dp_t2.jpg" alt=""><div>
-          <div><span class="sj">수학</span><span class="dd" data-dday="2026-12-19">&nbsp;</span></div>
-          <div class="tn">권현석<small>T</small></div><div class="dt">12/19(토) 13:00 – 16:00</div><div class="ts">킬러도 개념으로 뚫는다 · 서울대 졸업</div></div></div>
-        <div class="it" data-end="2026-12-20T22:00:00+09:00"><img src="dp_t3.jpg" alt=""><div>
-          <div><span class="sj">수학</span><span class="dd" data-dday="2026-12-20">&nbsp;</span></div>
-          <div class="tn">신연우<small>T</small></div><div class="dt">12/20(일) 19:00 – 22:00</div><div class="ts">만점을 당연하게, 하방은 92점</div></div></div>
         <div class="it" data-end="2026-12-26T17:00:00+09:00"><img src="dp_t1.jpg" alt=""><div>
           <div><span class="sj">국어</span><span class="dd" data-dday="2026-12-26">&nbsp;</span></div>
           <div class="tn">류성훈<small>T</small></div><div class="dt">12/26(토) 14:00 – 17:00</div><div class="ts">4등급을 1등급으로, 1등급을 만점으로</div></div></div>
+        <div class="it" data-end="2026-12-26T20:30:00+09:00"><img src="dp_t5.jpg" alt=""><div>
+          <div><span class="sj">통합사회</span><span class="dd" data-dday="2026-12-26">&nbsp;</span></div>
+          <div class="tn">이예섭<small>T</small></div><div class="dt">12/26(토) 19:00 – 20:30</div><div class="ts">2028 수능 통합사회 무료특강</div></div></div>
+        <div class="it" data-end="2026-12-27T21:30:00+09:00"><img src="dp_t7.jpg" alt=""><div>
+          <div><span class="sj">통합과학</span><span class="dd" data-dday="2026-12-27">&nbsp;</span></div>
+          <div class="tn">최한근<small>T 설명회</small></div><div class="dt">12/27(일) 20:00 설명회</div><div class="ts">겨울방학 통합과학 12주 집중 특강</div></div></div>
       </div>
       <div class="foot"><b>무료 신청</b> &nbsp;|&nbsp; 전화 010-6463-5830</div>
     </div>
   </div>
 
-  <!-- 2. 무료 공개강의 신청 QR -->
-  <div class="slide" data-end="2026-12-26T17:00:00+09:00">
+  <!-- 2. 무료 공개강의·설명회 신청 QR -->
+  <div class="slide" data-end="2026-12-27T21:30:00+09:00">
     <div class="dcard">
-      <div class="brand">무료 공개강의 · 신청</div>
+      <div class="brand">무료 공개강의 · 설명회 신청</div>
       <div class="ttl">QR 찍고<br><em>바로 신청</em></div>
       <div class="qrrow">
         <div class="qr"><svg version="1.1" viewBox="0 0 31 31" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><path d="M1,1h1v1h-1zM2,1h1v1h-1zM3,1h1v1h-1zM4,1h1v1h-1zM5,1h1v1h-1zM6,1h1v1h-1zM7,1h1v1h-1zM9,1h1v1h-1zM11,1h1v1h-1zM13,1h1v1h-1zM15,1h1v1h-1zM16,1h1v1h-1zM17,1h1v1h-1zM20,1h1v1h-1zM23,1h1v1h-1zM24,1h1v1h-1zM25,1h1v1h-1zM26,1h1v1h-1zM27,1h1v1h-1zM28,1h1v1h-1zM29,1h1v1h-1zM1,2h1v1h-1zM7,2h1v1h-1zM9,2h1v1h-1zM10,2h1v1h-1zM11,2h1v1h-1zM19,2h1v1h-1zM20,2h1v1h-1zM23,2h1v1h-1zM29,2h1v1h-1zM1,3h1v1h-1zM3,3h1v1h-1zM4,3h1v1h-1zM5,3h1v1h-1zM7,3h1v1h-1zM9,3h1v1h-1zM10,3h1v1h-1zM12,3h1v1h-1zM13,3h1v1h-1zM16,3h1v1h-1zM17,3h1v1h-1zM23,3h1v1h-1zM25,3h1v1h-1zM26,3h1v1h-1zM27,3h1v1h-1zM29,3h1v1h-1zM1,4h1v1h-1zM3,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM7,4h1v1h-1zM11,4h1v1h-1zM13,4h1v1h-1zM17,4h1v1h-1zM21,4h1v1h-1zM23,4h1v1h-1zM25,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM29,4h1v1h-1zM1,5h1v1h-1zM3,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM7,5h1v1h-1zM9,5h1v1h-1zM12,5h1v1h-1zM15,5h1v1h-1zM16,5h1v1h-1zM18,5h1v1h-1zM23,5h1v1h-1zM25,5h1v1h-1zM26,5h1v1h-1zM27,5h1v1h-1zM29,5h1v1h-1zM1,6h1v1h-1zM7,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM13,6h1v1h-1zM19,6h1v1h-1zM23,6h1v1h-1zM29,6h1v1h-1zM1,7h1v1h-1zM2,7h1v1h-1zM3,7h1v1h-1zM4,7h1v1h-1zM5,7h1v1h-1zM6,7h1v1h-1zM7,7h1v1h-1zM9,7h1v1h-1zM11,7h1v1h-1zM13,7h1v1h-1zM15,7h1v1h-1zM17,7h1v1h-1zM19,7h1v1h-1zM21,7h1v1h-1zM23,7h1v1h-1zM24,7h1v1h-1zM25,7h1v1h-1zM26,7h1v1h-1zM27,7h1v1h-1zM28,7h1v1h-1zM29,7h1v1h-1zM11,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM19,8h1v1h-1zM21,8h1v1h-1zM1,9h1v1h-1zM4,9h1v1h-1zM5,9h1v1h-1zM6,9h1v1h-1zM7,9h1v1h-1zM8,9h1v1h-1zM9,9h1v1h-1zM11,9h1v1h-1zM14,9h1v1h-1zM18,9h1v1h-1zM20,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM25,9h1v1h-1zM27,9h1v1h-1zM28,9h1v1h-1zM29,9h1v1h-1zM2,10h1v1h-1zM3,10h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM17,10h1v1h-1zM19,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM25,10h1v1h-1zM27,10h1v1h-1zM28,10h1v1h-1zM1,11h1v1h-1zM6,11h1v1h-1zM7,11h1v1h-1zM8,11h1v1h-1zM9,11h1v1h-1zM10,11h1v1h-1zM11,11h1v1h-1zM13,11h1v1h-1zM14,11h1v1h-1zM16,11h1v1h-1zM22,11h1v1h-1zM25,11h1v1h-1zM27,11h1v1h-1zM1,12h1v1h-1zM3,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM13,12h1v1h-1zM14,12h1v1h-1zM17,12h1v1h-1zM18,12h1v1h-1zM20,12h1v1h-1zM22,12h1v1h-1zM26,12h1v1h-1zM29,12h1v1h-1zM6,13h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM10,13h1v1h-1zM13,13h1v1h-1zM14,13h1v1h-1zM20,13h1v1h-1zM21,13h1v1h-1zM22,13h1v1h-1zM23,13h1v1h-1zM24,13h1v1h-1zM29,13h1v1h-1zM4,14h1v1h-1zM8,14h1v1h-1zM11,14h1v1h-1zM12,14h1v1h-1zM14,14h1v1h-1zM15,14h1v1h-1zM16,14h1v1h-1zM19,14h1v1h-1zM23,14h1v1h-1zM24,14h1v1h-1zM25,14h1v1h-1zM26,14h1v1h-1zM27,14h1v1h-1zM28,14h1v1h-1zM29,14h1v1h-1zM2,15h1v1h-1zM4,15h1v1h-1zM7,15h1v1h-1zM8,15h1v1h-1zM11,15h1v1h-1zM14,15h1v1h-1zM16,15h1v1h-1zM17,15h1v1h-1zM18,15h1v1h-1zM20,15h1v1h-1zM21,15h1v1h-1zM27,15h1v1h-1zM29,15h1v1h-1zM1,16h1v1h-1zM2,16h1v1h-1zM4,16h1v1h-1zM6,16h1v1h-1zM8,16h1v1h-1zM11,16h1v1h-1zM12,16h1v1h-1zM16,16h1v1h-1zM21,16h1v1h-1zM25,16h1v1h-1zM27,16h1v1h-1zM29,16h1v1h-1zM5,17h1v1h-1zM7,17h1v1h-1zM9,17h1v1h-1zM10,17h1v1h-1zM15,17h1v1h-1zM16,17h1v1h-1zM17,17h1v1h-1zM19,17h1v1h-1zM21,17h1v1h-1zM26,17h1v1h-1zM1,18h1v1h-1zM2,18h1v1h-1zM3,18h1v1h-1zM4,18h1v1h-1zM5,18h1v1h-1zM8,18h1v1h-1zM10,18h1v1h-1zM12,18h1v1h-1zM13,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM18,18h1v1h-1zM21,18h1v1h-1zM25,18h1v1h-1zM27,18h1v1h-1zM28,18h1v1h-1zM1,19h1v1h-1zM2,19h1v1h-1zM6,19h1v1h-1zM7,19h1v1h-1zM8,19h1v1h-1zM9,19h1v1h-1zM10,19h1v1h-1zM12,19h1v1h-1zM13,19h1v1h-1zM16,19h1v1h-1zM18,19h1v1h-1zM20,19h1v1h-1zM23,19h1v1h-1zM26,19h1v1h-1zM29,19h1v1h-1zM1,20h1v1h-1zM2,20h1v1h-1zM5,20h1v1h-1zM9,20h1v1h-1zM10,20h1v1h-1zM11,20h1v1h-1zM13,20h1v1h-1zM15,20h1v1h-1zM22,20h1v1h-1zM23,20h1v1h-1zM24,20h1v1h-1zM26,20h1v1h-1zM27,20h1v1h-1zM1,21h1v1h-1zM2,21h1v1h-1zM3,21h1v1h-1zM4,21h1v1h-1zM5,21h1v1h-1zM6,21h1v1h-1zM7,21h1v1h-1zM9,21h1v1h-1zM12,21h1v1h-1zM14,21h1v1h-1zM15,21h1v1h-1zM16,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM21,21h1v1h-1zM22,21h1v1h-1zM23,21h1v1h-1zM24,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM27,21h1v1h-1zM28,21h1v1h-1zM9,22h1v1h-1zM10,22h1v1h-1zM11,22h1v1h-1zM12,22h1v1h-1zM15,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM21,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM1,23h1v1h-1zM2,23h1v1h-1zM3,23h1v1h-1zM4,23h1v1h-1zM5,23h1v1h-1zM6,23h1v1h-1zM7,23h1v1h-1zM9,23h1v1h-1zM11,23h1v1h-1zM12,23h1v1h-1zM15,23h1v1h-1zM16,23h1v1h-1zM17,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM21,23h1v1h-1zM23,23h1v1h-1zM25,23h1v1h-1zM26,23h1v1h-1zM1,24h1v1h-1zM7,24h1v1h-1zM9,24h1v1h-1zM13,24h1v1h-1zM15,24h1v1h-1zM18,24h1v1h-1zM19,24h1v1h-1zM21,24h1v1h-1zM25,24h1v1h-1zM28,24h1v1h-1zM1,25h1v1h-1zM3,25h1v1h-1zM4,25h1v1h-1zM5,25h1v1h-1zM7,25h1v1h-1zM9,25h1v1h-1zM10,25h1v1h-1zM13,25h1v1h-1zM14,25h1v1h-1zM15,25h1v1h-1zM16,25h1v1h-1zM20,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM23,25h1v1h-1zM24,25h1v1h-1zM25,25h1v1h-1zM26,25h1v1h-1zM28,25h1v1h-1zM29,25h1v1h-1zM1,26h1v1h-1zM3,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM7,26h1v1h-1zM9,26h1v1h-1zM10,26h1v1h-1zM11,26h1v1h-1zM16,26h1v1h-1zM17,26h1v1h-1zM18,26h1v1h-1zM19,26h1v1h-1zM21,26h1v1h-1zM22,26h1v1h-1zM29,26h1v1h-1zM1,27h1v1h-1zM3,27h1v1h-1zM4,27h1v1h-1zM5,27h1v1h-1zM7,27h1v1h-1zM10,27h1v1h-1zM14,27h1v1h-1zM15,27h1v1h-1zM16,27h1v1h-1zM18,27h1v1h-1zM19,27h1v1h-1zM22,27h1v1h-1zM24,27h1v1h-1zM25,27h1v1h-1zM27,27h1v1h-1zM28,27h1v1h-1zM29,27h1v1h-1zM1,28h1v1h-1zM7,28h1v1h-1zM10,28h1v1h-1zM11,28h1v1h-1zM12,28h1v1h-1zM13,28h1v1h-1zM14,28h1v1h-1zM15,28h1v1h-1zM16,28h1v1h-1zM17,28h1v1h-1zM19,28h1v1h-1zM22,28h1v1h-1zM26,28h1v1h-1zM27,28h1v1h-1zM29,28h1v1h-1zM1,29h1v1h-1zM2,29h1v1h-1zM3,29h1v1h-1zM4,29h1v1h-1zM5,29h1v1h-1zM6,29h1v1h-1zM7,29h1v1h-1zM9,29h1v1h-1zM10,29h1v1h-1zM11,29h1v1h-1zM14,29h1v1h-1zM16,29h1v1h-1zM17,29h1v1h-1zM19,29h1v1h-1zM20,29h1v1h-1zM21,29h1v1h-1zM22,29h1v1h-1zM25,29h1v1h-1z" fill="#000"/></svg></div>
@@ -168,13 +184,14 @@
     <div class="dcard">
       <div class="brand">대치독한수능학원 송도 · 현장 강의</div>
       <div class="ttl">대치 강사진<br><em>수강 신청</em></div>
-      <div class="tl tl2">
+      <div class="tl tl2 tl7">
         <div class="it"><img src="dp_t1.jpg" alt=""><div><div class="tn"><span class="sj">국어</span>류성훈<span class="f1" data-end="2026-12-26T09:30:00+09:00">첫 수업 12/26(토)</span></div><div class="ts">매주 토 09:30 – 12:30</div></div></div>
         <div class="it"><img src="dp_t2.jpg" alt=""><div><div class="tn"><span class="sj">수학</span>권현석<span class="f1" data-end="2027-01-01T18:30:00+09:00">첫 수업 1/1(금)</span></div><div class="ts">매주 금 18:30 – 21:30</div></div></div>
         <div class="it"><img src="dp_t3.jpg" alt=""><div><div class="tn"><span class="sj">수학</span>신연우<span class="f1" data-end="2026-12-27T19:00:00+09:00">첫 수업 12/27(일)</span></div><div class="ts">매주 일 19:00 – 22:00<br>확통특강 일 14:00 – 17:00</div></div></div>
-        <div class="it"><img src="dp_t4.jpg" alt=""><div><div class="tn"><span class="sj">영어</span>함정민<span class="f1" data-end="2026-12-31T19:00:00+09:00">첫 수업 12/31(목)</span></div><div class="ts">매주 목 19:00 – 22:00</div></div></div>
-        <div class="it"><img src="dp_t5.jpg" alt=""><div><div class="tn"><span class="sj">통합사회</span>이예섭<span class="f1" data-end="2026-12-26T19:00:00+09:00">첫 수업 12/26(토)</span></div><div class="ts">매주 토 19:00 – 22:00<br>매주 일 09:30 – 12:30</div></div></div>
+        <div class="it"><img src="dp_t4.jpg" alt=""><div><div class="tn"><span class="sj">영어</span>함정민<span class="f1" data-end="2027-01-07T19:00:00+09:00">첫 수업 1/7(목)</span></div><div class="ts">매주 목 19:00 – 22:00</div></div></div>
+        <div class="it"><img src="dp_t5.jpg" alt=""><div><div class="tn"><span class="sj">통합사회</span>이예섭<span class="f1" data-end="2026-12-27T09:30:00+09:00">첫 수업 12/26(토)·27(일)</span></div><div class="ts">매주 토 19:00 – 22:00 또는 일 09:30 – 12:30<br>둘 중 하나 선택</div></div></div>
         <div class="it"><img src="dp_t6.jpg" alt=""><div><div class="tn"><span class="sj">통합과학</span>홍진수<span class="f1" data-end="2026-12-28T18:30:00+09:00">첫 수업 12/28(월)</span></div><div class="ts">매주 월 18:30 – 21:30</div></div></div>
+        <div class="it"><img src="dp_t7.jpg" alt=""><div><div class="tn"><span class="sj">통합과학</span>최한근<span class="f1" data-end="2026-12-27T20:00:00+09:00">12/27(일) 20:00 설명회</span></div><div class="ts">겨울방학 12주 집중 특강</div></div></div>
       </div>
       <div class="foot"><b>이 건물 6층</b> &nbsp;|&nbsp; 수강 문의 010-6463-5830</div>
     </div>
@@ -267,7 +284,34 @@ var S  = document.querySelectorAll('.slide'),
     DUR = 8000;                          // 슬라이드당 8초
 var c = 0, tm = null, swapTm = null;
 
+/* 장마다 보여 주는 시간 (data-dur 가 없으면 8초) */
+function durOf(i){ var d = parseInt(S[i].getAttribute('data-dur'), 10); return d > 0 ? d : DUR; }
+/* 영상 : 그 장이 나올 때 처음부터 재생, 다른 장에서는 멈춤. 영상이 안 열리면 그 장은 건너뜀 */
+function vidOf(i){ return S[i].querySelector ? S[i].querySelector('video') : null; }
+function playVid(i){
+  for (var j = 0; j < T; j++){ var o = vidOf(j); if (o && j !== i){ try{ o.pause(); }catch(e){} } }
+  var v = vidOf(i); if (!v || v.error) return;
+  try{ if (v.readyState > 0) v.currentTime = 0; }catch(e){}   // 아직 안 읽힌 영상은 어차피 처음부터 시작
+  try{
+    v.muted = true;
+    var p = v.play();
+    // 다른 장으로 넘어가며 멈춘 것(AbortError)은 고장이 아니므로 건너뛰지 않음
+    if (p && p['catch']) p['catch'](function(err){ if (!err || err.name !== 'AbortError') vidFail(i); });
+  }catch(e){ vidFail(i); }
+}
+function vidFail(i){
+  S[i].setAttribute('data-off', '1');
+  if (c === i){ clearTimeout(tm); show(c + 1); }
+}
+(function(){
+  for (var i = 0; i < T; i++){ (function(i){ var v = vidOf(i); if (!v) return;
+    v.addEventListener('error', function(){ vidFail(i); });
+    if (v.error) S[i].setAttribute('data-off', '1');      // 스크립트보다 먼저 이미 실패한 경우
+  })(i); }
+})();
+
 function enabled(i){
+  if (S[i].getAttribute('data-off')) return false;
   var e = S[i].getAttribute('data-end');
   if (e && new Date().getTime() >= endTime(e)) return false;
   return true;
@@ -277,13 +321,14 @@ function show(n, dir){
   var p = c, k = ((n % T) + T) % T, guard = 0;
   while (!enabled(k) && guard < T){ k = ((k + dir) % T + T) % T; guard++; }
   c = k;
-  if (p === c){ if (S[c].className !== 'slide active') S[c].className = 'slide active'; prog(); return; }
+  if (p === c){ if (S[c].className !== 'slide active') S[c].className = 'slide active'; playVid(c); prog(); return; }
   clearTimeout(swapTm);
   for (var i = 0; i < T; i++) if (i !== p) S[i].className = 'slide';   // 남아있는 화면 정리
   S[p].className = 'slide leaving';                                   // 1) 이전 화면을 먼저 완전히 지우고
   swapTm = setTimeout(function(){
     S[p].className = 'slide';
     S[c].className = 'slide active';                                  // 2) 그 다음 새 화면 표시
+    playVid(c);
   }, 300);
   prog();
 }
@@ -291,11 +336,11 @@ function prog(){
   pb.style.transition = 'none';
   pb.style.width = '0%';
   setTimeout(function(){
-    pb.style.transition = 'width ' + DUR + 'ms linear';
+    pb.style.transition = 'width ' + durOf(c) + 'ms linear';
     pb.style.width = '100%';
   }, 30);
   clearTimeout(tm);
-  tm = setTimeout(function(){ show(c + 1); }, DUR);
+  tm = setTimeout(function(){ show(c + 1); }, durOf(c));
 }
 document.addEventListener('keydown', function(e){
   if (e.key === 'ArrowRight' || e.key === ' '){ e.preventDefault(); clearTimeout(tm); show(c + 1, 1); }
@@ -305,7 +350,7 @@ document.addEventListener('keydown', function(e){
 (function(){
   var k = 0; while (k < T - 1 && !enabled(k)) k++;
   for (var i = 0; i < T; i++) S[i].className = (i === k ? 'slide active' : 'slide');
-  c = k; prog();
+  c = k; playVid(c); prog();
 })();
 
 /* 패널을 며칠씩 켜 두므로, 새 내용이 올라가면 반영되도록 매일 새벽 4시에 새로고침 */
